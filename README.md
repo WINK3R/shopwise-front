@@ -39,5 +39,18 @@ Le contrat attendu est documenté dans `docs/openapi.yaml`. Les réponses de ses
 
 ```bash
 npm test -- --watch=false
+npm run test:coverage
+npm run test:report
 npm run build
 ```
+
+La commande de couverture exécute les tests une seule fois et échoue si les
+instructions, branches, fonctions ou lignes passent sous 60 %. Le rapport HTML
+détaillé est généré dans `coverage/shopwise-front/index.html`.
+
+La commande `npm run test:report` régénère le
+[rapport de tests frontend](docs/rapport-tests-frontend/index.html), versionné dans le
+dépôt. Pour le consulter avec ses ressources générées, lancer
+`npm run test:report:view`, puis ouvrir
+`http://localhost:4173/rapport-tests-frontend/`. Ce rapport présente les
+pourcentages globaux et le détail de couverture de chaque fichier source.
