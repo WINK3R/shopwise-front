@@ -1,0 +1,63 @@
+<div class="page clients-page">
+  <header class="page-header compact-header">
+    <div><p class="eyebrow">Relation client</p><h1>Clients<span class="orange-dot">.</span></h1><p>Une vue claire de chaque relation et de son historique.</p></div>
+    <button class="button primary" (click)="openCreate()"><span>+</span> Nouveau client</button>
+  </header>
+
+  @if (saved()) { <div class="toast" role="status"><span>✓</span> Fiche client enregistrée</div> }
+
+  <div class="clients-layout" [class.detail-open]="selectedClient()">
+    <section class="panel directory-panel">
+      <div class="directory-toolbar">
+        <label class="search-field"><span>⌕</span><input #searchInput type="search" placeholder="Nom, email ou téléphone…" [value]="search()" (input)="search.set(searchInput.value)"></label>
+        <span>{{ filteredClients().length }} clients</span>
+      </div>
+      <div class="client-list">
+        @for (client of filteredClients(); track client.id) {
+          <button class="client-row" [class.active]="selectedId() === client.id" (click)="selectedId.set(client.id)">
+            <span class="client-avatar large">{{ initials(client.firstName, client.lastName) }}</span>
+            <span class="client-main"><strong>{{ client.firstName }} {{ client.lastName }}</strong><small>{{ client.email }}</small></span>
+            <span class="client-phone">{{ client.phone }}</span>
+            <span class="points-mini">{{ shop.loyalty()[client.id]?.pointsBalance ?? 0 }} pts</span>
+            <span class="row-arrow">→</span>
+          </button>
+        } @empty { <div class="empty-state"><strong>Aucun client trouvé</strong><p>Essayez une autre recherche.</p></div> }
+      </div>
+    </section>
+
+    @if (selectedClient(); as client) {
+      <aside class="client-detail panel">
+        <button class="detail-close" (click)="selectedId.set(null)" aria-label="Fermer la fiche">×</button>
+        <div class="detail-identity"><span class="client-avatar xl">{{ initials(client.firstName, client.lastName) }}</span><div><h2>{{ client.firstName }} {{ client.lastName }}</h2><span class="status active">Client actif</span></div></div>
+        <div class="detail-actions"><a [href]="'mailto:' + client.email" class="button secondary">✉ Écrire</a><button class="button secondary" (click)="openEdit()">✎ Modifier</button></div>
+        <dl class="contact-list"><div><dt>Email</dt><dd>{{ client.email }}</dd></div><div><dt>Téléphone</dt><dd>{{ client.phone }}</dd></div><div><dt>Client depuis</dt><dd>{{ client.createdAt | date: 'd MMMM yyyy' : '' : 'fr' }}</dd></div></dl>
+        <section class="loyalty-balance"><span><small>Solde fidélité</small><strong>{{ shop.loyalty()[client.id]?.pointsBalance ?? 0 }} <em>points</em></strong></span><span class="loyalty-star">★</span></section>
+        <section class="detail-history">
+          <div class="section-title"><h3>Historique récent</h3><span>{{ clientAppointments().length }} visites</span></div>
+          @for (appointment of clientAppointments().slice(0, 4); track appointment.id) {
+            <article><span class="history-dot" [class]="appointment.status.toLowerCase()"></span><div><strong>{{ shop.serviceById(appointment.serviceId)?.name }}</strong><small>{{ appointment.startsAt | date: 'd MMM yyyy, HH:mm' : '' : 'fr' }}</small></div><span class="status" [class]="appointment.status.toLowerCase()">{{ appointment.status === 'SCHEDULED' ? 'Planifié' : appointment.status === 'HONORED' ? 'Honoré' : 'Annulé' }}</span></article>
+          } @empty { <div class="empty-mini">Aucune visite enregistrée.</div> }
+        </section>
+        <section class="orders-preview">
+          <div class="section-title"><h3>Commandes</h3><span>Historique</span></div>
+          <article><span>CMD-{{ (1040 + client.id).toString() }}</span><strong>{{ (28 + client.id * 4).toFixed(2).replace('.', ',') }} €</strong><small>{{ client.updatedAt | date: 'd MMM yyyy' : '' : 'fr' }}</small></article>
+        </section>
+      </aside>
+    } @else {
+      <aside class="client-placeholder panel"><span>↗</span><h2>Sélectionnez un client</h2><p>Sa fiche, son solde de points et son historique apparaîtront ici.</p></aside>
+    }
+  </div>
+
+  @if (showForm()) {
+    <div class="modal-backdrop" (click)="showForm.set(false)"><section class="modal small-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <header><div><p class="eyebrow">Base clients</p><h2>{{ editing() ? 'Modifier la fiche' : 'Nouveau client' }}</h2><p>Les informations essentielles, rien de plus.</p></div><button class="icon-button" (click)="showForm.set(false)" aria-label="Fermer">×</button></header>
+      <form [formGroup]="form" (ngSubmit)="saveClient()">
+        <label class="field"><span>Prénom</span><input formControlName="firstName" placeholder="Camille"></label>
+        <label class="field"><span>Nom</span><input formControlName="lastName" placeholder="Moreau"></label>
+        <label class="field full"><span>Email</span><input type="email" formControlName="email" placeholder="camille@exemple.fr">@if (form.controls.email.touched && form.controls.email.invalid) { <small class="field-error">Saisissez une adresse email valide.</small> }</label>
+        <label class="field full"><span>Téléphone</span><input type="tel" formControlName="phone" placeholder="06 12 34 56 78"></label>
+        <footer><button type="button" class="button secondary" (click)="showForm.set(false)">Annuler</button><button type="submit" class="button primary">{{ editing() ? 'Enregistrer les modifications' : 'Créer la fiche client' }}</button></footer>
+      </form>
+    </section></div>
+  }
+</div>

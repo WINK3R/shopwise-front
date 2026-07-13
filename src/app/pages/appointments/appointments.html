@@ -1,0 +1,52 @@
+<div class="page appointments-page">
+  <header class="page-header compact-header">
+    <div><p class="eyebrow">Suivi</p><h1>Rendez-vous<span class="orange-dot">.</span></h1><p>Retrouvez, filtrez et mettez à jour chaque visite.</p></div>
+    <button class="button primary" (click)="showForm.set(true)"><span>+</span> Nouveau rendez-vous</button>
+  </header>
+
+  @if (saved()) { <div class="toast" role="status"><span>✓</span> Rendez-vous planifié</div> }
+
+  <section class="filter-bar" aria-label="Filtres des rendez-vous">
+    <label class="search-field"><span>⌕</span><input #searchInput type="search" placeholder="Rechercher un client…" [value]="search()" (input)="search.set(searchInput.value)"></label>
+    <label><span class="sr-only">Date</span><input #dateInput type="date" [value]="date()" (change)="date.set(dateInput.value)"></label>
+    <label><span class="sr-only">Statut</span><select #statusSelect [value]="status()" (change)="status.set($any(statusSelect.value))"><option value="ALL">Tous les statuts</option><option value="SCHEDULED">Planifiés</option><option value="HONORED">Honorés</option><option value="CANCELED">Annulés</option></select></label>
+    @if (search() || date() || status() !== 'ALL') { <button class="text-button" (click)="resetFilters()">Effacer les filtres</button> }
+  </section>
+
+  <section class="panel table-panel">
+    <div class="table-summary"><strong>{{ filteredAppointments().length }} rendez-vous</strong><span>Triés par date</span></div>
+    <div class="data-table appointment-table" role="table">
+      <div class="table-row table-head" role="row"><span>Client</span><span>Date et heure</span><span>Prestation</span><span>Statut</span><span class="align-right">Actions</span></div>
+      @for (appointment of filteredAppointments(); track appointment.id) {
+        <article class="table-row" role="row">
+          <div class="identity-cell"><span class="client-avatar">{{ initials(appointment.clientId) }}</span><span><strong>{{ shop.clientName(appointment.clientId) }}</strong><small>#RDV-{{ appointment.id.toString().padStart(4, '0') }}</small></span></div>
+          <div class="date-cell"><strong>{{ appointment.startsAt | date: 'd MMM yyyy' : '' : 'fr' }}</strong><small>{{ appointment.startsAt | date: 'HH:mm' }} – {{ appointment.endsAt | date: 'HH:mm' }}</small></div>
+          <div><strong>{{ shop.serviceById(appointment.serviceId)?.name }}</strong><small>{{ shop.serviceById(appointment.serviceId)?.durationMinutes }} min</small></div>
+          <span class="status" [class]="appointment.status.toLowerCase()">{{ appointment.status === 'SCHEDULED' ? 'Planifié' : appointment.status === 'HONORED' ? 'Honoré' : 'Annulé' }}</span>
+          <div class="row-actions">
+            @if (appointment.status === 'SCHEDULED') {
+              <button class="action-button success" (click)="updateStatus(appointment.id, 'HONORED')" title="Marquer comme honoré">✓ <span>Honoré</span></button>
+              <button class="action-button danger" (click)="updateStatus(appointment.id, 'CANCELED')" title="Annuler">×</button>
+            } @else { <span class="done-label">Mis à jour</span> }
+          </div>
+        </article>
+      } @empty { <div class="empty-state"><strong>Aucun résultat</strong><p>Modifiez ou effacez les filtres pour retrouver un rendez-vous.</p><button class="text-button" (click)="resetFilters()">Effacer les filtres</button></div> }
+    </div>
+  </section>
+
+  @if (showForm()) {
+    <div class="modal-backdrop" (click)="showForm.set(false)">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="appointment-title" (click)="$event.stopPropagation()">
+        <header><div><p class="eyebrow">Planning</p><h2 id="appointment-title">Nouveau rendez-vous</h2><p>La durée est calculée selon la prestation.</p></div><button class="icon-button" (click)="showForm.set(false)" aria-label="Fermer">×</button></header>
+        <form [formGroup]="form" (ngSubmit)="createAppointment()">
+          <label class="field full"><span>Client</span><select formControlName="clientId"><option [ngValue]="null" disabled>Choisir un client</option>@for (client of shop.clients(); track client.id) { <option [ngValue]="client.id">{{ client.firstName }} {{ client.lastName }}</option> }</select>@if (form.controls.clientId.touched && form.controls.clientId.invalid) { <small class="field-error">Choisissez un client.</small> }</label>
+          <label class="field full"><span>Prestation</span><select formControlName="serviceId"><option [ngValue]="null" disabled>Choisir une prestation</option>@for (service of shop.services(); track service.id) { <option [ngValue]="service.id">{{ service.name }} · {{ service.durationMinutes }} min · +{{ service.loyaltyPoints }} pts</option> }</select>@if (form.controls.serviceId.touched && form.controls.serviceId.invalid) { <small class="field-error">Choisissez une prestation.</small> }</label>
+          <label class="field"><span>Date</span><input type="date" formControlName="date"></label>
+          <label class="field"><span>Heure</span><input type="time" formControlName="time"></label>
+          <label class="field full"><span>Note <small>facultatif</small></span><textarea rows="3" formControlName="comment" placeholder="Informations utiles pour ce rendez-vous"></textarea></label>
+          <footer><button type="button" class="button secondary" (click)="showForm.set(false)">Annuler</button><button type="submit" class="button primary">Planifier le rendez-vous</button></footer>
+        </form>
+      </section>
+    </div>
+  }
+</div>

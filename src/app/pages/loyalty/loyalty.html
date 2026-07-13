@@ -1,0 +1,33 @@
+<div class="page loyalty-page">
+  <header class="page-header compact-header">
+    <div><p class="eyebrow">Fidélisation</p><h1>Fidélité<span class="orange-dot">.</span></h1><p>Valorisez chaque visite et rendez les avantages lisibles.</p></div>
+  </header>
+
+  <section class="loyalty-overview">
+    <article class="loyalty-hero"><span class="loyalty-star">★</span><div><small>Points en circulation</small><strong>{{ totalPoints() }}</strong><p>auprès de {{ shop.clients().length }} clients actifs</p></div></article>
+    <article><span>↗</span><div><small>Gagnés ce mois</small><strong>+90</strong><p>Points attribués automatiquement</p></div></article>
+    <article><span>✓</span><div><small>Rendez-vous récompensés</small><strong>4</strong><p>Chaque visite honorée compte</p></div></article>
+  </section>
+
+  <div class="loyalty-layout">
+    <section class="panel loyalty-clients">
+      <div class="panel-header"><div><p class="eyebrow">Comptes</p><h2>Soldes clients</h2></div></div>
+      @for (client of shop.clients(); track client.id) {
+        <button [class.active]="selectedId() === client.id" (click)="selectedId.set(client.id)"><span class="client-avatar">{{ initials(client.firstName, client.lastName) }}</span><span><strong>{{ client.firstName }} {{ client.lastName }}</strong><small>{{ client.email }}</small></span><b>{{ shop.loyalty()[client.id]?.pointsBalance ?? 0 }} <small>pts</small></b><span>→</span></button>
+      }
+    </section>
+
+    <section class="panel transaction-panel">
+      <div class="transaction-heading">
+        <div><p class="eyebrow">Historique</p><h2>{{ selectedClient()?.firstName }} {{ selectedClient()?.lastName }}</h2></div>
+        <div class="balance-chip"><small>Solde actuel</small><strong>{{ balance() }} pts</strong></div>
+      </div>
+      <div class="transaction-list">
+        @for (transaction of transactions(); track transaction.id) {
+          <article><span class="transaction-icon" [class.negative]="transaction.pointsDelta < 0">{{ transaction.pointsDelta > 0 ? '↗' : '↙' }}</span><div><strong>{{ transaction.reason }}</strong><small>{{ transaction.transactionDate | date: 'd MMMM yyyy, HH:mm' : '' : 'fr' }}@if (transaction.appointmentId) { · RDV-{{ transaction.appointmentId.toString().padStart(4, '0') }} }</small></div><b [class.negative]="transaction.pointsDelta < 0">{{ transaction.pointsDelta > 0 ? '+' : '' }}{{ transaction.pointsDelta }} pts</b></article>
+        } @empty { <div class="empty-state"><span>☆</span><strong>Aucun mouvement</strong><p>Les points gagnés ou utilisés apparaîtront ici.</p></div> }
+      </div>
+      <footer class="loyalty-rule"><span>i</span><p><strong>Attribution automatique</strong><br>Les points de la prestation sont crédités dès qu’un rendez-vous passe au statut « Honoré ».</p></footer>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+<div class="page agenda-page">
+  <header class="page-header compact-header">
+    <div><p class="eyebrow">Organisation</p><h1>Agenda<span class="orange-dot">.</span></h1><p>Planifiez votre semaine, sans perdre le fil.</p></div>
+    <a class="button primary" routerLink="/rendez-vous/nouveau"><span>+</span> Nouveau rendez-vous</a>
+  </header>
+
+  <section class="calendar-toolbar">
+    <div class="date-navigation">
+      <button class="icon-button" (click)="moveWeek(-1)" aria-label="Semaine précédente">←</button>
+      <button class="button subtle" (click)="goToday()">Aujourd’hui</button>
+      <button class="icon-button" (click)="moveWeek(1)" aria-label="Semaine suivante">→</button>
+      <h2>{{ weekStart() | date: 'MMMM yyyy' : '' : 'fr' }}</h2>
+    </div>
+    <div class="view-switch" aria-label="Vue de l’agenda"><button class="active">Semaine</button><button>Jour</button></div>
+  </section>
+
+  <div class="mobile-day-picker">
+    @for (day of days(); track day) {
+      <button [class.active]="selectedDay() === dateKey(day)" (click)="selectedDay.set(dateKey(day))">
+        <span>{{ day | date: 'EEE' : '' : 'fr' }}</span><strong>{{ day | date: 'd' }}</strong>
+      </button>
+    }
+  </div>
+
+  <section class="week-calendar">
+    <div class="calendar-head corner"></div>
+    @for (day of days(); track day) {
+      <button class="calendar-head" [class.today]="selectedDay() === dateKey(day)" (click)="selectedDay.set(dateKey(day))">
+        <span>{{ day | date: 'EEE' : '' : 'fr' }}</span><strong>{{ day | date: 'd' }}</strong><small>{{ appointmentsForDay(day).length }} rdv</small>
+      </button>
+    }
+    <div class="time-column">
+      @for (hour of hours; track hour) { <time>{{ hour.toString().padStart(2, '0') }}:00</time> }
+    </div>
+    @for (day of days(); track day) {
+      <div class="day-column">
+        @for (hour of hours; track hour) { <span class="hour-line"></span> }
+        @for (appointment of appointmentsForDay(day); track appointment.id) {
+          <article class="calendar-event" [class.canceled]="appointment.status === 'CANCELED'" [class.honored]="appointment.status === 'HONORED'" [style.top.px]="topFor(appointment)" [style.height.px]="heightFor(appointment)">
+            <time>{{ appointment.startsAt | date: 'HH:mm' }}</time>
+            <strong>{{ shop.clientName(appointment.clientId) }}</strong>
+            <span>{{ shop.serviceById(appointment.serviceId)?.name }}</span>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="mobile-agenda-list">
+    @for (appointment of mobileAppointments(); track appointment.id) {
+      <article>
+        <time>{{ appointment.startsAt | date: 'HH:mm' }}<small>{{ appointment.endsAt | date: 'HH:mm' }}</small></time>
+        <span class="event-line"></span><span class="client-avatar">{{ initials(appointment.clientId) }}</span>
+        <div><strong>{{ shop.clientName(appointment.clientId) }}</strong><span>{{ shop.serviceById(appointment.serviceId)?.name }}</span></div>
+        <span class="status" [class]="appointment.status.toLowerCase()">{{ appointment.status === 'SCHEDULED' ? 'Prévu' : appointment.status === 'HONORED' ? 'Honoré' : 'Annulé' }}</span>
+      </article>
+    } @empty { <div class="empty-state"><strong>Aucun rendez-vous</strong><p>Cette journée est encore disponible.</p></div> }
+  </section>
+</div>

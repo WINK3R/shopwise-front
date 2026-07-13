@@ -1,0 +1,76 @@
+@if (auth.loading()) {
+  <div class="app-loading"><span class="brand-mark">S</span><p>Chargement de votre espace…</p></div>
+} @else if (!auth.authenticated()) {
+  <router-outlet />
+} @else {
+  <div class="app-shell">
+    <aside class="sidebar" [class.is-open]="menuOpen()">
+      <a class="brand" routerLink="/dashboard" (click)="closeMenu()" aria-label="ShopWise, accueil"><span>shop<span>wise</span></span></a>
+
+      <div class="business-switcher">
+        <button class="business-card business-trigger" (click)="businessMenuOpen.set(!businessMenuOpen())" [attr.aria-expanded]="businessMenuOpen()" aria-haspopup="menu">
+          <span class="business-avatar">{{ initials(context.activeBusiness()?.name) }}</span>
+          <span><strong>{{ context.activeBusiness()?.name }}</strong><small>{{ roleLabel(context.activeMembership()?.role) }}</small></span>
+          <span class="chevron" [class.open]="businessMenuOpen()">⌄</span>
+        </button>
+        @if (businessMenuOpen()) {
+          <div class="business-menu" role="menu">
+            <header><span>Mes commerces</span><small>{{ context.memberships().length }} accès</small></header>
+            @for (membership of context.memberships(); track membership.id) {
+              <button role="menuitem" [class.active]="membership.businessId === context.activeBusinessId()" (click)="selectBusiness(membership.businessId)">
+                <span class="business-avatar small">{{ initials(membership.business.name) }}</span>
+                <span><strong>{{ membership.business.name }}</strong><small>{{ roleLabel(membership.role) }}</small></span>
+                @if (membership.businessId === context.activeBusinessId()) { <span class="selected-check">✓</span> }
+              </button>
+            }
+            @if (canCreateBusiness()) { <button class="create-business-action" (click)="createBusinessOpen.set(true); businessMenuOpen.set(false)"><span>＋</span> Créer un commerce</button> }
+          </div>
+        }
+      </div>
+
+      <nav class="main-nav" aria-label="Navigation principale">
+        <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMenu()"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg>Vue d’ensemble</a>
+        <a routerLink="/agenda" routerLinkActive="active" (click)="closeMenu()"><svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z"/></svg>Agenda</a>
+        <a routerLink="/rendez-vous" routerLinkActive="active" (click)="closeMenu()"><svg viewBox="0 0 24 24"><path d="m8 12 2.5 2.5L16 9m-9-5h10a2 2 0 0 1 2 2v14H5V6a2 2 0 0 1 2-2Z"/></svg>Rendez-vous</a>
+        <a routerLink="/prestations" routerLinkActive="active" (click)="closeMenu()"><svg viewBox="0 0 24 24"><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7m8 8V9m-4 3 4-4 4 4M7 4h10"/></svg>Prestations</a>
+        <a routerLink="/clients" routerLinkActive="active" (click)="closeMenu()"><svg viewBox="0 0 24 24"><path d="M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m6.5-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7-1a3 3 0 0 0 0-6m4.5 17v-2a4 4 0 0 0-3-3.87"/></svg>Clients</a>
+        @if (context.activeMembership()?.role !== 'STAFF') { <a routerLink="/fidelite" routerLinkActive="active" (click)="closeMenu()"><svg viewBox="0 0 24 24"><path d="m12 3 2.15 4.35L19 8.06l-3.5 3.41.83 4.82L12 14l-4.33 2.29.83-4.82L5 8.06l4.85-.71L12 3Z"/></svg>Fidélité</a> }
+        <a routerLink="/equipe" routerLinkActive="active" (click)="closeMenu()"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2m7.5-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6m3-3h-6"/></svg>Commerce & équipe</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <a routerLink="/espace-client" routerLinkActive="active" (click)="closeMenu()"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 8a7 7 0 0 0-14 0"/></svg>Espace client</a>
+        <div class="user-row"><span class="avatar">{{ auth.account()?.firstName?.[0] }}{{ auth.account()?.lastName?.[0] }}</span><span><strong>{{ auth.account()?.firstName }} {{ auth.account()?.lastName }}</strong><small>{{ auth.account()?.email }}</small></span><button (click)="logout()" aria-label="Se déconnecter" title="Se déconnecter">↪</button></div>
+      </div>
+    </aside>
+
+    @if (menuOpen()) { <button class="nav-scrim" (click)="closeMenu()" aria-label="Fermer le menu"></button> }
+    @if (businessMenuOpen()) { <button class="menu-scrim" (click)="businessMenuOpen.set(false)" aria-label="Fermer la liste des commerces"></button> }
+
+    <main class="main-content">
+      <header class="mobile-header"><button class="icon-button" (click)="menuOpen.set(true)" aria-label="Ouvrir le menu">☰</button><a class="brand" routerLink="/dashboard"><span class="brand-mark">S</span><span>shop<span>wise</span></span></a><span class="avatar">{{ auth.account()?.firstName?.[0] }}{{ auth.account()?.lastName?.[0] }}</span></header>
+      <router-outlet />
+    </main>
+
+    <nav class="mobile-nav" aria-label="Navigation mobile">
+      <a routerLink="/dashboard" routerLinkActive="active"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg><span>Accueil</span></a>
+      <a routerLink="/agenda" routerLinkActive="active"><svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z"/></svg><span>Agenda</span></a>
+      <a routerLink="/rendez-vous/nouveau" class="mobile-add" aria-label="Nouveau rendez-vous">+</a>
+      <a routerLink="/clients" routerLinkActive="active"><svg viewBox="0 0 24 24"><path d="M16 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0 0 8Z"/></svg><span>Clients</span></a>
+      <a routerLink="/equipe" routerLinkActive="active"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2m7.5-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/></svg><span>Équipe</span></a>
+    </nav>
+  </div>
+
+  @if (businessCreated()) { <div class="toast" role="status"><span>✓</span> Commerce créé et sélectionné</div> }
+  @if (createBusinessOpen()) {
+    <div class="modal-backdrop" (click)="createBusinessOpen.set(false)"><section class="modal small-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <header><div><p class="eyebrow">Nouveau contexte</p><h2>Créer un commerce</h2><p>Vous en deviendrez automatiquement propriétaire.</p></div><button class="icon-button" (click)="createBusinessOpen.set(false)" aria-label="Fermer">×</button></header>
+      <form [formGroup]="businessForm" (ngSubmit)="createBusiness()">
+        <label class="field full"><span>Nom du commerce</span><input formControlName="name" placeholder="Épicerie des Lilas"></label>
+        <label class="field full"><span>Email</span><input type="email" formControlName="email" placeholder="contact@commerce.fr"></label>
+        <label class="field full"><span>Téléphone</span><input type="tel" formControlName="phone" placeholder="01 23 45 67 89"></label>
+        <footer><button type="button" class="button secondary" (click)="createBusinessOpen.set(false)">Annuler</button><button type="submit" class="button primary">Créer le commerce</button></footer>
+      </form>
+    </section></div>
+  }
+}

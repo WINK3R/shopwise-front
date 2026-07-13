@@ -1,0 +1,68 @@
+<div class="page dashboard-page">
+  <header class="page-header hero-header">
+    <div>
+      <p class="eyebrow">{{ today | date: 'EEEE d MMMM' : '' : 'fr' }}</p>
+      <h1>{{ greeting() }}<span class="orange-dot">.</span></h1>
+      <p>Voici ce qui vous attend aujourd’hui chez {{ context.activeBusiness()?.name }}.</p>
+    </div>
+    <a class="button primary" routerLink="/rendez-vous/nouveau"><span>+</span> Nouveau rendez-vous</a>
+  </header>
+
+  <section class="stats-grid" aria-label="Indicateurs clés">
+    <article class="stat-card signature-stat">
+      <span class="stat-icon calendar-icon">▦</span>
+      <div><strong>{{ todayAppointments().length }}</strong><span>rendez-vous aujourd’hui</span></div>
+      <span class="trend">Journée</span>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon">✓</span>
+      <div><strong>{{ honoredCount() }}</strong><span>rendez-vous honorés</span></div>
+      <small>Cette semaine</small>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon">◎</span>
+      <div><strong>{{ shop.clients().length }}</strong><span>clients actifs</span></div>
+      <small>Base clients</small>
+    </article>
+    <article class="stat-card">
+      <span class="stat-icon">★</span>
+      <div><strong>{{ pointsGiven() }}</strong><span>points distribués</span></div>
+      <small>Ce mois-ci</small>
+    </article>
+  </section>
+
+  <div class="dashboard-grid">
+    <section class="panel today-panel">
+      <div class="panel-header">
+        <div><p class="eyebrow">Planning</p><h2>Aujourd’hui</h2></div>
+        <a routerLink="/agenda">Voir l’agenda <span>→</span></a>
+      </div>
+      <div class="day-rail">
+        @for (appointment of todayAppointments(); track appointment.id) {
+          <article class="rail-item" [class.canceled]="appointment.status === 'CANCELED'">
+            <time>{{ appointment.startsAt | date: 'HH:mm' }}</time>
+            <span class="rail-dot"></span>
+            <span class="client-avatar">{{ initials(appointment.clientId) }}</span>
+            <div>
+              <strong>{{ shop.clientName(appointment.clientId) }}</strong>
+              <span>{{ shop.serviceById(appointment.serviceId)?.name }}</span>
+            </div>
+            <span class="status" [class]="appointment.status.toLowerCase()">
+              {{ appointment.status === 'SCHEDULED' ? 'À venir' : appointment.status === 'HONORED' ? 'Honoré' : 'Annulé' }}
+            </span>
+          </article>
+        } @empty {
+          <div class="empty-state"><span>☀</span><strong>La journée est libre</strong><p>Ajoutez un rendez-vous pour commencer votre planning.</p><a routerLink="/rendez-vous/nouveau">Planifier un rendez-vous</a></div>
+        }
+      </div>
+    </section>
+
+    <aside class="panel quick-panel">
+      <div class="panel-header"><div><p class="eyebrow">À portée de main</p><h2>Actions rapides</h2></div></div>
+      <a routerLink="/rendez-vous/nouveau"><span class="quick-icon">＋</span><span><strong>Planifier un rendez-vous</strong><small>Client, prestation et horaire</small></span><b>→</b></a>
+      <a routerLink="/clients"><span class="quick-icon">♙</span><span><strong>Ajouter un client</strong><small>Créer une nouvelle fiche</small></span><b>→</b></a>
+      <a routerLink="/fidelite"><span class="quick-icon">☆</span><span><strong>Consulter la fidélité</strong><small>Soldes et mouvements</small></span><b>→</b></a>
+      <div class="week-note"><span>{{ weekCount() }}</span><p><strong>rendez-vous cette semaine</strong><br>Votre semaine se remplit bien.</p></div>
+    </aside>
+  </div>
+</div>

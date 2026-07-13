@@ -1,0 +1,31 @@
+<div class="customer-space-page">
+  @if (!clientId()) {
+    <section class="customer-login">
+      <div class="login-brand"><span class="brand-mark">S</span><span>shop<span>wise</span></span></div>
+      <div class="login-card">
+        <p class="eyebrow">Espace client · Chez Marie</p><h1>Heureux de vous revoir<span class="orange-dot">.</span></h1><p>Consultez vos informations, vos rendez-vous et vos avantages fidélité.</p>
+        <form [formGroup]="loginForm" (ngSubmit)="login()">
+          <label class="field full"><span>Email</span><input type="email" formControlName="email" autocomplete="email"></label>
+          <label class="field full"><span>Mot de passe</span><input type="password" formControlName="password" autocomplete="current-password"></label>
+          @if (error()) { <p class="login-error" role="alert">Ces identifiants ne correspondent à aucun compte actif.</p> }
+          <button class="button primary full-button" type="submit">Se connecter <span>→</span></button>
+        </form>
+        <small class="demo-hint">Compte de démonstration prérempli · mot de passe « demo »</small>
+      </div>
+      <p class="privacy-note">Vos données sont utilisées uniquement par Chez Marie pour gérer vos rendez-vous et votre fidélité.</p>
+    </section>
+  } @else if (client(); as currentClient) {
+    <div class="page customer-dashboard">
+      <header class="customer-topbar"><div class="login-brand"><span class="brand-mark">S</span><span>shop<span>wise</span></span></div><button class="button secondary" (click)="logout()">Se déconnecter</button></header>
+      <section class="customer-welcome"><div><p class="eyebrow">Chez Marie</p><h1>Bonjour {{ currentClient.firstName }}<span class="orange-dot">.</span></h1><p>Votre espace personnel, simplement.</p></div><span class="client-avatar xl">{{ currentClient.firstName[0] }}{{ currentClient.lastName[0] }}</span></section>
+      <div class="customer-grid">
+        <section class="customer-points"><span class="loyalty-star">★</span><small>Votre solde</small><strong>{{ shop.loyalty()[currentClient.id]?.pointsBalance ?? 0 }}</strong><p>points fidélité</p><div><span [style.width.%]="Math.min(100, ((shop.loyalty()[currentClient.id]?.pointsBalance ?? 0) / 250) * 100)"></span></div><small>Encore {{ 250 - (shop.loyalty()[currentClient.id]?.pointsBalance ?? 0) }} points avant votre prochain avantage</small></section>
+        <section class="panel customer-profile"><div class="section-title"><h2>Mes informations</h2><span>Compte actif</span></div><dl class="contact-list"><div><dt>Nom complet</dt><dd>{{ currentClient.firstName }} {{ currentClient.lastName }}</dd></div><div><dt>Email</dt><dd>{{ currentClient.email }}</dd></div><div><dt>Téléphone</dt><dd>{{ currentClient.phone }}</dd></div></dl></section>
+      </div>
+      <div class="customer-grid lower">
+        <section class="panel"><div class="section-title"><h2>Mes rendez-vous</h2><span>{{ appointments().length }}</span></div>@for (appointment of appointments().slice(0, 3); track appointment.id) { <article class="customer-row"><time>{{ appointment.startsAt | date: 'd MMM' : '' : 'fr' }}<small>{{ appointment.startsAt | date: 'HH:mm' }}</small></time><div><strong>{{ shop.serviceById(appointment.serviceId)?.name }}</strong><small>Chez Marie</small></div><span class="status" [class]="appointment.status.toLowerCase()">{{ appointment.status === 'SCHEDULED' ? 'À venir' : appointment.status === 'HONORED' ? 'Honoré' : 'Annulé' }}</span></article> }</section>
+        <section class="panel"><div class="section-title"><h2>Mouvements de points</h2><span>Historique</span></div>@for (transaction of transactions().slice(0, 3); track transaction.id) { <article class="customer-row"><span class="transaction-icon" [class.negative]="transaction.pointsDelta < 0">{{ transaction.pointsDelta > 0 ? '↗' : '↙' }}</span><div><strong>{{ transaction.reason }}</strong><small>{{ transaction.transactionDate | date: 'd MMM yyyy' : '' : 'fr' }}</small></div><b [class.negative]="transaction.pointsDelta < 0">{{ transaction.pointsDelta > 0 ? '+' : '' }}{{ transaction.pointsDelta }} pts</b></article> }</section>
+      </div>
+    </div>
+  }
+</div>
