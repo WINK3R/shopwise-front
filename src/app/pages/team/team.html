@@ -1,0 +1,54 @@
+<div class="page team-page">
+  <header class="page-header compact-header">
+    <div><p class="eyebrow">{{ context.activeBusiness()?.name }}</p><h1>Commerce & équipe<span class="orange-dot">.</span></h1><p>Gérez l’établissement et les personnes qui peuvent y accéder.</p></div>
+    @if (context.canManageTeam()) { <button class="button primary" (click)="inviteOpen.set(true)"><span>+</span> Inviter un membre</button> }
+  </header>
+
+  @if (invited()) { <div class="toast" role="status"><span>✓</span> Invitation envoyée</div> }
+
+  <section class="business-settings-card panel">
+    <div class="business-monogram">{{ context.activeBusiness()?.name?.slice(0, 2)?.toUpperCase() }}</div>
+    <div><p class="eyebrow">Commerce actif</p><h2>{{ context.activeBusiness()?.name }}</h2><span>{{ context.activeBusiness()?.email }} · {{ context.activeBusiness()?.phone }}</span></div>
+    <span class="access-role">Votre accès : <strong>{{ roleLabel(context.activeMembership()!.role) }}</strong></span>
+  </section>
+
+  <div class="team-layout">
+    <section class="panel team-members">
+      <div class="panel-header"><div><p class="eyebrow">Accès actifs</p><h2>{{ organization.currentMembers().length }} membres</h2></div></div>
+      <div class="team-list">
+        @for (member of organization.currentMembers(); track member.id) {
+          <article>
+            <span class="client-avatar large">{{ initials(person(member.accountId).name) }}</span>
+            <div><strong>{{ person(member.accountId).name }}</strong><small>{{ person(member.accountId).email }}</small></div>
+            @if (context.canManageTeam() && member.role !== 'OWNER') {
+              <select [value]="member.role" (change)="changeRole(member.id, $any($event.target).value)" [attr.aria-label]="'Rôle de ' + person(member.accountId).name"><option value="MANAGER">Responsable</option><option value="STAFF">Employé</option></select>
+            } @else { <span class="role-badge" [class.owner]="member.role === 'OWNER'">{{ roleLabel(member.role) }}</span> }
+            <span class="status active">Actif</span>
+          </article>
+        }
+      </div>
+    </section>
+
+    <aside class="panel invitation-panel">
+      <div class="panel-header"><div><p class="eyebrow">En attente</p><h2>Invitations</h2></div></div>
+      @for (invitation of organization.currentInvitations(); track invitation.id) {
+        <article><span class="invite-icon">✉</span><div><strong>{{ invitation.email }}</strong><small>{{ roleLabel(invitation.role) }} · expire le {{ invitation.expiresAt | date: 'd MMM' : '' : 'fr' }}</small></div><span class="status scheduled">Envoyée</span></article>
+      } @empty { <div class="empty-state"><span>✉</span><strong>Aucune invitation</strong><p>Les invitations en attente apparaîtront ici.</p></div> }
+      <div class="permission-note"><span>i</span><p><strong>Les accès sont propres à ce commerce.</strong><br>Un membre peut avoir un rôle différent dans un autre établissement.</p></div>
+    </aside>
+  </div>
+
+  @if (!context.canManageTeam()) { <div class="readonly-notice">Vous pouvez consulter cette équipe. Seul un propriétaire peut modifier les accès.</div> }
+
+  @if (inviteOpen()) {
+    <div class="modal-backdrop" (click)="inviteOpen.set(false)"><section class="modal small-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <header><div><p class="eyebrow">{{ context.activeBusiness()?.name }}</p><h2>Inviter un membre</h2><p>La personne recevra un lien valable pendant 7 jours.</p></div><button class="icon-button" (click)="inviteOpen.set(false)" aria-label="Fermer">×</button></header>
+      <form [formGroup]="inviteForm" (ngSubmit)="invite()">
+        <label class="field full"><span>Email professionnel</span><input type="email" formControlName="email" placeholder="membre@exemple.fr">@if (inviteForm.controls.email.touched && inviteForm.controls.email.invalid) { <small class="field-error">Saisissez une adresse email valide.</small> }</label>
+        <label class="field full"><span>Rôle dans ce commerce</span><select formControlName="role"><option value="MANAGER">Responsable — gère toute l’activité</option><option value="STAFF">Employé — clients et rendez-vous</option></select></label>
+        <div class="role-explanation"><strong>{{ inviteForm.controls.role.value === 'MANAGER' ? 'Responsable' : 'Employé' }}</strong><p>{{ inviteForm.controls.role.value === 'MANAGER' ? 'Peut gérer les clients, prestations, rendez-vous et la fidélité.' : 'Peut gérer les clients et les rendez-vous, sans modifier le commerce.' }}</p></div>
+        <footer><button type="button" class="button secondary" (click)="inviteOpen.set(false)">Annuler</button><button type="submit" class="button primary">Envoyer l’invitation</button></footer>
+      </form>
+    </section></div>
+  }
+</div>

@@ -1,0 +1,52 @@
+<div class="page services-page">
+  <header class="page-header compact-header">
+    <div><p class="eyebrow">{{ context.activeBusiness()?.name }}</p><h1>Prestations<span class="orange-dot">.</span></h1><p>Définissez ce que vous proposez, sa durée et les points associés.</p></div>
+    @if (canCreate()) { <button class="button primary" (click)="showForm.set(true)"><span>+</span> Nouvelle prestation</button> }
+  </header>
+
+  @if (saved()) { <div class="toast" role="status"><span>✓</span> Prestation créée</div> }
+
+  <section class="services-summary panel">
+    <div><strong>{{ shop.services().length }}</strong><span>prestations au total</span></div>
+    <div><strong>{{ activeServices() }}</strong><span>prestations actives</span></div>
+    <p>Les prestations actives sont proposées lors de la création d’un rendez-vous.</p>
+  </section>
+
+  @if (shop.loading()) {
+    <section class="panel services-loading"><span></span><p>Chargement des prestations…</p></section>
+  } @else if (shop.services().length) {
+    <section class="services-grid" aria-label="Liste des prestations">
+      @for (service of shop.services(); track service.id) {
+        <article class="service-card panel" [class.inactive]="!service.active">
+          <header><span class="service-icon">{{ service.name.slice(0, 1).toUpperCase() }}</span><span class="status" [class.active]="service.active">{{ service.active ? 'Active' : 'Inactive' }}</span></header>
+          <h2>{{ service.name }}</h2>
+          <p>{{ service.description }}</p>
+          <footer><span><strong>{{ service.durationMinutes }}</strong> min</span><span><strong>+{{ service.loyaltyPoints }}</strong> points</span></footer>
+        </article>
+      }
+    </section>
+  } @else {
+    <section class="panel services-empty">
+      <span class="empty-service-mark">＋</span>
+      <p class="eyebrow">Catalogue vide</p>
+      <h2>Créez votre première prestation</h2>
+      <p>Elle pourra ensuite être sélectionnée lors de la prise d’un rendez-vous.</p>
+      @if (canCreate()) { <button class="button primary" (click)="showForm.set(true)">Créer une prestation</button> }
+      @else { <small>Demandez à un propriétaire ou un responsable de créer les prestations.</small> }
+    </section>
+  }
+
+  @if (showForm()) {
+    <div class="modal-backdrop" (click)="showForm.set(false)"><section class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="service-title" (click)="$event.stopPropagation()">
+      <header><div><p class="eyebrow">{{ context.activeBusiness()?.name }}</p><h2 id="service-title">Nouvelle prestation</h2><p>Ces informations seront visibles dans les rendez-vous.</p></div><button class="icon-button" (click)="showForm.set(false)" aria-label="Fermer">×</button></header>
+      <form [formGroup]="form" (ngSubmit)="createService()">
+        <label class="field full"><span>Nom</span><input formControlName="name" placeholder="Conseil personnalisé">@if (form.controls.name.touched && form.controls.name.invalid) { <small class="field-error">Saisissez un nom.</small> }</label>
+        <label class="field full"><span>Description</span><textarea rows="3" formControlName="description" placeholder="Décrivez brièvement cette prestation"></textarea>@if (form.controls.description.touched && form.controls.description.invalid) { <small class="field-error">Saisissez une description.</small> }</label>
+        <label class="field"><span>Durée en minutes</span><input type="number" min="1" formControlName="durationMinutes"></label>
+        <label class="field"><span>Points attribués</span><input type="number" min="0" formControlName="loyaltyPoints"></label>
+        @if (saveError()) { <p class="form-error" role="alert">La prestation n’a pas été créée. Vérifiez les informations ou réessayez.</p> }
+        <footer><button type="button" class="button secondary" (click)="showForm.set(false)">Annuler</button><button type="submit" class="button primary" [disabled]="submitting()">{{ submitting() ? 'Création…' : 'Créer la prestation' }}</button></footer>
+      </form>
+    </section></div>
+  }
+</div>

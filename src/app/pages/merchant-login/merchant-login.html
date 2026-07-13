@@ -1,0 +1,21 @@
+<main class="merchant-login-page">
+  <a class="login-brand" href="/"><span class="brand-mark">S</span><span>shop<span>wise</span></span></a>
+  <section class="merchant-login-aside" aria-hidden="true">
+    <div><p class="eyebrow">Votre activité, au même endroit</p><h1>Un compte.<br>Plusieurs commerces<span class="orange-dot">.</span></h1><p>Passez d’une équipe à l’autre sans perdre le fil de la journée.</p></div>
+    <div class="login-business-stack"><span>Chez Marie</span><span>Atelier Marais</span><span>Le Comptoir Bastille</span></div>
+  </section>
+  <section class="merchant-login-form">
+    <div class="login-card borderless">
+      <p class="eyebrow">Espace commerçant</p>
+      <h2>Connectez-vous</h2>
+      <p>Accédez à vos commerces, vos équipes et vos rendez-vous.</p>
+      <form [formGroup]="form" (ngSubmit)="login()">
+        <label class="field full"><span>Email professionnel</span><input type="email" formControlName="email" autocomplete="email"></label>
+        <label class="field full"><span>Mot de passe</span><input type="password" formControlName="password" autocomplete="current-password"></label>
+        @if (error()) { <p class="login-error" role="alert">Email ou mot de passe incorrect.</p> }
+        <button class="button primary full-button" type="submit" [disabled]="submitting()">{{ submitting() ? 'Connexion…' : 'Se connecter' }} <span>→</span></button>
+      </form>
+      <div class="demo-accounts"><strong>Compte local initial</strong><span>owner@shopwise.local</span><span>Mot de passe : Shopwise123!</span></div>
+    </div>
+  </section>
+</main>
